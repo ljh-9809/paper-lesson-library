@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jhjh_paper 논문 교육자료</title>
+<meta name="description" content="췌장암 논문을 읽고 교과서로 다시 쓴 것들. 유전자·방법·시료·부위로 좁혀서 한 줄에서 찾아 여는 개인 서재.">
+<style>
+  /* 읽는 면이 아니라 찾는 면. 기본은 한 줄에 한 편, 제목은 한 칸에 맞춰 정렬. */
+  :root {
+    color-scheme: light dark;
+    --paper:#fbfbfc; --ink:#16181c; --soft:#5f646d;
+    --rule:#c3c7cf; --field:#8b919c; --mark:#0f5d6b; --tint:#e8eaef; --hit:#cfe9ef;
+    --warn:#9a3412;
+    --s1:4px; --s2:8px; --s3:14px; --s4:22px; --s5:40px; --s6:72px;
+    --sans:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+    --rail:148px; --print-paper:#fffffe; --print-ink:#111214;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#121316; --ink:#e6e7ea; --soft:#9ba1ab;
+            --rule:#464b54; --field:#6a7079; --mark:#6fc3d4; --tint:#23262d; --hit:#0d4752;
+            --warn:#f0a080; }
+  }
+  * { box-sizing:border-box; }
+  html, body { overflow-x:clip; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font:15px/1.55 var(--sans); word-break:keep-all; overflow-wrap:anywhere;
+         -webkit-font-smoothing:antialiased; }
+  main { max-width:1180px; margin:0 auto; padding:var(--s5) var(--s4) var(--s6); }
+  a { color:inherit; }
+  :focus-visible { outline:2px solid var(--mark); outline-offset:2px; border-radius:2px; }
+  mark { background:var(--hit); color:inherit; border-radius:2px; }
+  .skip { position:absolute; left:-9999px; }
+  .skip:focus { left:var(--s4); top:var(--s2); z-index:5; background:var(--paper);
+                padding:var(--s2) var(--s3); border:1px solid var(--ink); border-radius:3px; }
+
+  /* 머리: 한 줄로 끝낸다 */
+  .head { display:flex; align-items:baseline; gap:var(--s3); flex-wrap:wrap;
+          padding-bottom:var(--s3); border-bottom:1px solid var(--ink); }
+  h1 { font:600 19px/1.3 var(--sans); margin:0; letter-spacing:-0.01em; text-wrap:balance; }
+  .head p { margin:0; color:var(--soft); font-size:14px; }
+  .tally { margin-left:auto; color:var(--soft); font-size:13px; font-variant-numeric:tabular-nums; }
+
+  /* 거르는 자리 */
+  .tools { position:sticky; top:0; z-index:3; background:var(--paper);
+           margin:0 calc(var(--s3) * -1); padding:var(--s2) var(--s3);
+           border-bottom:1px solid var(--ink); }
+  .line { display:flex; gap:var(--s2); flex-wrap:wrap; align-items:center; }
+  .grow { flex:1 1 240px; }
+  input, select, button { font:inherit; font-size:14px; color:var(--ink);
+    background:transparent; border:1px solid var(--field); border-radius:3px;
+    padding:var(--s1) var(--s2); min-height:34px; }
+  input { width:100%; }
+  input::placeholder { color:var(--soft); }
+  select, button { cursor:pointer; }
+  input:hover, select:hover, button:hover { border-color:var(--ink); }
+  .line button:hover { color:var(--mark); border-color:var(--mark); }
+  input:active, select:active, button:active { color:var(--mark); }
+  input:disabled, select:disabled, button:disabled { opacity:.5; cursor:not-allowed; }
+  .hits { color:var(--soft); font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+  /* 네 축. 값마다 몇 편인지 보이고, 같은 축 안에서는 여럿 고를 수 있다. */
+  #facetbox > summary { list-style:none; cursor:pointer; color:var(--soft); font-size:13px;
+                        padding:var(--s1) 0; }
+  #facetbox > summary::-webkit-details-marker { display:none; }
+  #facetbox > summary::before { content:"▸ "; }
+  #facetbox[open] > summary::before { content:"▾ "; }
+  #facetbox > summary:hover { color:var(--mark); }
+  .facets { margin-top:var(--s2); display:grid; grid-template-columns:auto 1fr;
+            gap:var(--s1) var(--s3); align-items:baseline; font-size:13px; }
+  .facets dt { color:var(--soft); white-space:nowrap; }
+  .facets dd { margin:0; display:flex; flex-wrap:wrap; gap:var(--s1) var(--s2); }
+  .facets button { border:1px solid transparent; background:none; min-height:26px;
+                   padding:2px var(--s1); font-size:13px; color:var(--ink); border-radius:3px; }
+  .facets button .n { color:var(--soft); font-variant-numeric:tabular-nums; }
+  .facets button:hover { border-color:var(--mark); color:var(--mark); }
+  .facets button[aria-pressed="true"] { border-color:var(--mark); color:var(--mark); background:var(--tint); }
+  .facets button[aria-pressed="true"] .n { color:var(--mark); }
+  .facets button[disabled] { opacity:.5; color:var(--soft); cursor:not-allowed; }
+  .facets .more { color:var(--soft); text-decoration:underline; border:0; }
+  .facets .more:hover { color:var(--mark); }
+  .op { color:var(--soft); font-size:12px; }
+
+  .chips { display:flex; gap:var(--s2); flex-wrap:wrap; align-items:center;
+           margin-top:var(--s2); font-size:13px; }
+  .chips:empty { display:none; }
+  .chips button { min-height:28px; padding:var(--s1) var(--s2); font-size:13px;
+                  border-color:var(--mark); color:var(--mark); }
+  .chips .clear { border-color:var(--field); color:var(--soft); }
+
+  /* 묶음: 제목은 목록 바깥에 둔다 */
+  section { margin:0; }
+  .era { position:sticky; top:var(--toolsH,84px); z-index:1; background:var(--paper);
+         display:flex; justify-content:space-between; align-items:baseline; gap:var(--s3);
+         margin:0; padding:var(--s4) var(--s2) var(--s1);
+         font:600 17px/1.3 var(--sans); }
+  .era span { color:var(--soft); font-size:13px; font-weight:400; font-variant-numeric:tabular-nums; }
+  ol { list-style:none; margin:0; padding:0; }
+
+  /* 한 줄에 한 편 */
+  li.row { display:grid; grid-template-columns:var(--rail) minmax(0,1fr) auto;
+           gap:0 var(--s3); align-items:baseline;
+           border-top:1px solid var(--rule); border-left:2px solid transparent;
+           padding:var(--s2); scroll-margin-top:calc(var(--toolsH,84px) + 60px); }
+  li.row.unread { border-left-color:var(--mark); }
+  li.row:hover, li.row:focus-within { background:var(--tint); }
+  /* 방금 보고 온 줄. 배경만으로는 호버와 구별이 안 되니 "방금 봄" 표를 붙인다. */
+  li.row.just { background:var(--tint); border-left-color:var(--mark); }
+  .nowmark { color:var(--mark); font-weight:600; flex:none; }
+  .failmark { color:var(--warn); font-weight:600; flex:none; }
+
+  .rail { color:var(--soft); font-size:13px; display:flex; gap:var(--s2);
+          align-items:baseline; min-width:0; font-variant-numeric:tabular-nums; }
+  .rail .j { color:var(--ink); border:0; padding:0; min-height:0; font-size:13px;
+             text-align:left; background:none; overflow:hidden; text-overflow:ellipsis;
+             white-space:nowrap; }
+  .rail .j:hover { color:var(--mark); text-decoration:underline; }
+  .rail .j[aria-pressed="true"] { color:var(--mark); text-decoration:underline; }
+  .yr { flex:none; }
+
+  .ttl { font:500 15px/1.5 var(--sans); text-decoration:none; }
+  .ttl:visited { color:var(--ink); }
+  .ttl:hover { color:var(--mark); text-decoration:underline; }
+  .nv { color:var(--soft); font-size:12.5px; font-weight:400; }
+
+  .end { display:flex; align-items:baseline; gap:var(--s3); font-size:13px; white-space:nowrap; }
+  .gx { color:var(--soft); display:flex; gap:var(--s2); align-items:baseline; }
+  .gx b { color:var(--ink); font-weight:500; }
+  .gx b.on { color:var(--mark); }          /* 지금 고른 유전자 */
+  .gx .rest { color:var(--soft); font-size:12px; }
+  .aux { display:flex; align-items:baseline; gap:var(--s3); }
+  .aux a { color:var(--soft); text-decoration:none; }
+  .aux a.src { color:var(--mark); }
+  .aux a:hover { text-decoration:underline; }
+  .mark-b { border:0; padding:var(--s1); min-height:26px; font-size:13px; color:var(--soft);
+            min-width:4.4em; text-align:right; }
+  .mark-b[aria-pressed="true"] { color:var(--ink); }
+
+  /* 요약 보기 */
+  .abs, .tagline { display:none; }
+  body.wide .abs { display:block; grid-column:2 / -1; margin:var(--s1) 0 0;
+                   color:var(--soft); font-size:13.5px; max-width:74ch; }
+  body.wide .tagline { display:flex; grid-column:2 / -1; flex-wrap:wrap; gap:var(--s2);
+                       margin-top:var(--s1); font-size:12.5px; color:var(--soft); }
+  body.wide .tagline b { color:var(--ink); font-weight:500; }
+  body.wide li.row { padding-block:var(--s3); }
+  body.wide .end .gx { display:none; }
+
+  .done { margin:var(--s3) 0 0; padding:var(--s2); color:var(--ink); font-size:14px;
+          border-left:2px solid var(--mark); background:var(--tint); display:flex;
+          gap:var(--s2); flex-wrap:wrap; align-items:center; }
+  .done button { min-height:28px; padding:var(--s1) var(--s2); font-size:13px;
+                 border-color:var(--field); color:var(--soft); }
+  .note { border-top:1px solid var(--rule); padding:var(--s5) var(--s2); color:var(--soft); }
+  .note button { margin-left:var(--s2); }
+  .foot { margin-top:var(--s5); padding-top:var(--s3); border-top:1px solid var(--ink);
+          color:var(--soft); font-size:13px; display:flex; justify-content:space-between;
+          gap:var(--s3); flex-wrap:wrap; }
+  .foot button { border:1px solid var(--field); padding:var(--s1) var(--s2); min-height:28px; font-size:13px; }
+
+  @media (max-width:760px) {
+    :root { --rail:auto; }
+    main { padding:var(--s4) var(--s3) var(--s5); }
+    li.row { grid-template-columns:minmax(0,1fr); gap:var(--s1) 0; }
+    .rail, .end { grid-column:1; flex-wrap:wrap; white-space:normal; }
+    body.wide .abs, body.wide .tagline { grid-column:1; }
+    .facets { grid-template-columns:1fr; gap:0; }
+    .facets dt { margin-top:var(--s2); }
+    /* 좁은 화면에서 축 패널을 펼친 채 고정하면 화면의 절반을 먹는다 */
+    #facetbox .facets { max-height:40vh; overflow-y:auto; }
+  }
+  @media print {
+    /* --hit 을 빠뜨리면 어두운 화면에서 인쇄할 때 강조가 검정 바탕에 검정 글씨가 된다 */
+    :root { --paper:var(--print-paper); --ink:var(--print-ink);
+            --soft:#4a4f58; --rule:#c9ccd2; --field:#6a7079; --mark:#0f5d6b;
+            --tint:transparent; --hit:#cfe9ef; }
+    .tools, .aux, .mark-b, .foot, .skip { display:none; }
+    body { background:var(--paper); color:var(--ink); font-size:10pt; }
+    li.row { break-inside:avoid; border-left-color:transparent; }
+    .abs, .tagline { display:block !important; }
+  }
+
+  /* ───── 머리 그림.
+     흩뿌린 점 다섯 색은 교과서 박스 색 그대로다 —
+     질문 보라 · 방법 초록 · 결과 파랑 · 주의 호박 · 한계 빨강.
+     가운데는 글자 자리라 비우고, 가장자리로 갈수록 촘촘해진다. */
+  .hero { position:relative; isolation:isolate; overflow:hidden;
+          border-bottom:1px solid var(--ink);
+          padding:clamp(52px,9vw,104px) var(--s4) clamp(36px,6vw,62px); }
+  .hero canvas { position:absolute; inset:0; width:100%; height:100%;
+                 z-index:-1; pointer-events:none; }
+  /* 글자는 점보다 위다. 캔버스 z-index:-1만 믿으면 점이 획 위에 찍힌다. */
+  .hero-in { position:relative; z-index:1; max-width:1180px; margin:0 auto;
+             text-align:center; }
+  /* 한글은 라틴만큼 자간을 조이면 답답해진다. */
+  .hero h1 { font:300 clamp(40px,7.4vw,78px)/1.1 var(--sans);
+             letter-spacing:-0.01em; margin:0; color:var(--ink); }
+  .hero .lede { margin:var(--s3) auto 0; color:var(--soft); max-width:46ch;
+                font-size:clamp(14px,1.5vw,17px); }
+  .hero .tally { display:inline-block; margin:var(--s4) 0 0; margin-left:0;
+                 border:1px solid var(--rule); border-radius:999px;
+                 padding:5px var(--s3); font-size:13px; }
+  main { padding-top:var(--s2); }
+
+  @media print {
+    .hero { padding:0 0 var(--s3); overflow:visible;
+            border-bottom:1px solid var(--print-ink); }
+    .hero canvas, .hero .tally { display:none; }
+    .hero-in { text-align:left; }
+    .hero h1 { font-size:20pt; }
+    .hero .lede { margin-left:0; }
+  }
+</style>
+</head>
+<body class="">
+<a class="skip" href="#list">목록으로 건너뛰기</a>
+<header class="hero">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <h1>오늘 한 편</h1>
+    <p class="lede">췌장암 논문을 읽고 교과서로 다시 쓴 것들.</p>
+    <span class="tally" id="tally"></span>
+  </div>
+</header>
+<main>
+
+  <div class="tools">
+    <div class="line">
+      <span class="grow">
+        <input id="q" type="search" placeholder="제목·요약·유전자 검색   ( / 로 바로 이동 )" aria-label="검색">
+      </span>
+      <select id="sort" aria-label="정렬">
+        <option value="year">출판연도순</option>
+        <option value="added">추가순</option>
+      </select>
+      <select id="view" aria-label="읽음 여부">
+        <option value="">읽음 상관없이</option>
+        <option value="new">안 읽은 것만</option>
+      </select>
+      <button type="button" id="wide" aria-pressed="false">요약 보기</button>
+      <span class="hits" id="hits" aria-live="polite"></span>
+    </div>
+    <details id="facetbox" open>
+      <summary id="facetsum">축으로 좁히기</summary>
+      <dl class="facets" id="facets"></dl>
+    </details>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="banner" aria-live="polite"></div>
+  <div id="list"></div>
+  <p class="foot"><span id="foot"></span><button type="button" id="totop">맨 위로</button></p>
+</main>
+
+<!-- 논문 데이터는 같은 폴더의 목록.js -->
+<script src="목록.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const norm = s => String(s ?? "").toLowerCase().replace(/[\s\-_.]/g, "");
+  // 축마다 연산이 다르다. 유전자 둘을 고르는 건 "둘을 연결한 논문"을 찾는 것이고,
+  // 시료 둘을 고르는 건 "사람 또는 마우스"를 찾는 것이다.
+  const AXES = [["gene","유전자","and"], ["method","방법","and"],
+                ["sample","시료","or"], ["site","부위","or"]];
+  const opOf = a => (AXES.find(x => x[0] === a) || ["","","or"])[2];
+  const opWord = a => opOf(a) === "and" ? "그리고" : "또는";
+  const RKEY = "jhjh_paper.read", VKEY = "jhjh_paper.view";
+
+  const ro = w => {                       // 받침 있으면 '으로', 없으면 '로'
+    const s = String(w).trim(), c = s.slice(-1).charCodeAt(0);
+    if (c >= 0xac00 && c <= 0xd7a3) {
+      const j = (c - 0xac00) % 28;
+      return (j === 0 || j === 8) ? "로" : "으로";   // ㄹ받침도 '로'를 받는다
+    }
+    // 영문 태그는 한글로 읽었을 때 받침이 생기는 끝소리만 '으로'를 받는다.
+    // n·m·ng -> ㄴ/ㅁ/ㅇ받침 (junction→정션, isoform→아이소폼, splicing→스플라이싱).
+    // l은 ㄹ받침이라 위와 같이 '로' (cell→셀). 나머지 자음은 ㅡ가 붙어 받침이 없다 (element→엘리먼트).
+    return /(ng|[nm])$/i.test(s) ? "으로" : "로";
+  };
+
+  if (!Array.isArray(window.PAPERS)) {
+    $("list").innerHTML = '<p class="note">목록.js를 읽지 못했어. 같은 폴더에 있는지, 문법이 맞는지 확인해줘.</p>';
+    return;
+  }
+
+  const clean = window.PAPERS.map((p, i) => {
+    const t = (p && typeof p.tags === "object" && !Array.isArray(p.tags)) ? p.tags : {};
+    const tags = {}; AXES.forEach(([a]) => tags[a] = Array.isArray(t[a]) ? t[a].map(String) : []);
+    return {
+      added: String(p?.added ?? ""), year: Number(p?.year) || null,
+      journal: String(p?.journal ?? "미상"), author: String(p?.author ?? ""),
+      title: String(p?.title ?? "(제목 없음)"), summary: String(p?.summary ?? ""),
+      tags, flat: AXES.flatMap(([a]) => tags[a]),
+      doi: String(p?.doi ?? ""), folder: String(p?.folder ?? ""),
+      versions: Array.isArray(p?.versions) ? p.versions.filter(Boolean).map(String) : [], i
+    };
+  });
+  const broken = clean.filter(p => !p.folder || !p.versions.length);
+  const papers = clean.filter(p => p.folder && p.versions.length);
+
+  let read = new Set();
+  try { read = new Set(JSON.parse(localStorage.getItem(RKEY) || "[]")); } catch {}
+  const saveRead = () => { try { localStorage.setItem(RKEY, JSON.stringify([...read])); } catch {} };
+
+  const picked = new Set();     // "axis:value"
+  let journal = "", lastOpen = null, justRead = null;
+
+  const saveView = () => { try { sessionStorage.setItem(VKEY, JSON.stringify({
+    q: $("q").value, j: journal, s: $("sort").value, v: $("view").value,
+    w: document.body.classList.contains("wide"), t: [...picked],
+    f: $("facetbox").open, scroll: Math.round(scrollY), open: lastOpen
+  })); } catch {} };
+  let restored = null;
+  try { restored = JSON.parse(sessionStorage.getItem(VKEY) || "null"); } catch {}
+  if (restored) {
+    $("q").value = restored.q || ""; journal = restored.j || "";
+    $("sort").value = restored.s || "year"; $("view").value = restored.v || "";
+    (restored.t || []).forEach(k => picked.add(k));
+    if (restored.w) { document.body.classList.add("wide");
+      $("wide").setAttribute("aria-pressed", "true"); $("wide").textContent = "한 줄로"; }
+    lastOpen = restored.open || null;
+  }
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+  // 논문을 보고 돌아왔다. 다만 교과서가 실제로 열렸을 때만 읽음으로 올린다.
+  // 파일 이름을 잘못 적어 404가 났으면 'arrived' 표가 안 찍히고, 읽음으로 기록하지 않는다.
+  let failedOpen = null;
+  if (lastOpen) {
+    let arrived = null;
+    try { arrived = sessionStorage.getItem("jhjh_paper.arrived"); sessionStorage.removeItem("jhjh_paper.arrived"); } catch {}
+    if (arrived && arrived.includes("/" + lastOpen + "/")) {
+      read.add(lastOpen); saveRead(); justRead = lastOpen;
+    } else {
+      failedOpen = lastOpen;          // 열리지 않았다. 줄은 보여주되 읽음은 아니다.
+    }
+    lastOpen = null;
+  }
+
+  const href = (p, f) => encodeURIComponent(p.folder) + "/" + encodeURIComponent(f);
+  const hay = p => norm([p.title, p.summary, p.author, p.journal, p.year, p.added, p.doi, p.flat.join(" ")].join(" "));
+  const bucket = (p, s) => s === "year" ? (p.year ? p.year + "년" : "연도 미상")
+                                        : (p.added.slice(0, 7) || "날짜 미상").replace("-", "년 ") + "월";
+
+  const byAxis = () => {
+    const m = {}; picked.forEach(k => { const i = k.indexOf(":"); (m[k.slice(0, i)] ||= []).push(k.slice(i + 1)); });
+    return m;
+  };
+  // 유전자·방법은 고른 걸 모두(AND), 시료·부위는 하나라도(OR). 축끼리는 언제나 AND.
+  const hits = (skipAxis) => {
+    const q = norm($("q").value), v = $("view").value === "new", m = byAxis();
+    return papers
+      .filter(p => !journal || p.journal === journal)
+      .filter(p => !v || !read.has(p.folder))
+      .filter(p => Object.entries(m).every(([a, vs]) => a === skipAxis ||
+        (opOf(a) === "and" ? vs.every(x => p.tags[a].includes(x))
+                           : vs.some(x => p.tags[a].includes(x)))))
+      .filter(p => !q || hay(p).includes(q));
+  };
+
+  // 검색은 공백·하이픈을 지우고 비교하니 강조도 같은 기준이어야 한다.
+  // "single cell"로 찾은 "single-cell"에 표시가 안 붙던 문제.
+  const rxOf = q => {
+    const cs = norm(q).split("").map(c => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    return cs.length ? new RegExp(cs.join("[\\s\\-_.]*"), "gi") : null;
+  };
+  const mark = (text, q) => {
+    const rx = q ? rxOf(q) : null;
+    if (!rx) return esc(text);
+    return esc(text).replace(rx, m => "<mark>" + m + "</mark>");   // 모든 자리에
+  };
+
+  const tools = document.querySelector(".tools");
+  const measure = () => document.documentElement.style
+    .setProperty("--toolsH", Math.ceil(tools.getBoundingClientRect().height) + "px");
+
+  const ATTRS = ["data-tag", "data-journal", "data-mark", "data-drop"];
+  const grabFocus = () => { const e = document.activeElement;
+    if (!e || !e.getAttribute) return null;
+    for (const a of ATTRS) if (e.hasAttribute(a)) return [a, e.getAttribute(a)];
+    return null; };
+  const putFocus = k => { if (!k) return;
+    const el = [...document.querySelectorAll("[" + k[0] + "]")].find(e => e.getAttribute(k[0]) === k[1]);
+    (el || $("q")).focus(); };
+  const rowOf = f => [...$("list").querySelectorAll("li.row")].find(li => li.dataset.folder === f);
+
+  const CAP = 8;                 // 축마다 기본으로 보여줄 값 개수
+  const opened = new Set();      // 더 보기를 누른 축
+
+  const drawFacets = () => {
+    $("facets").innerHTML = AXES.map(([a, label]) => {
+      // AND 축은 지금 결과에서 더 좁혀지는 수, OR 축은 이 축을 뺀 기준의 수
+      const pool = opOf(a) === "and" ? hits() : hits(a);
+      const all = [...new Set(papers.flatMap(p => p.tags[a]))]
+        .map(v => ({ v, n: pool.filter(p => p.tags[a].includes(v)).length, on: picked.has(a + ":" + v) }))
+        .sort((x, y) => y.n - x.n || x.v.localeCompare(y.v, "ko"));
+      if (!all.length) return "";
+      const open = opened.has(a) || all.length <= CAP;
+      const shown = open ? all : all.filter(x => x.on).concat(all.filter(x => !x.on)).slice(0, CAP);
+      const btns = shown.map(({ v, n, on }) =>
+        `<button type="button" data-tag="${esc(a)}:${esc(v)}" aria-pressed="${on}"
+          ${n || on ? "" : "disabled"} aria-label="${esc(v)}${ro(v)} 거르기, ${n}편"
+          >${esc(v)} <span class="n">${n}</span></button>`).join("");
+      const rest = all.length - shown.length;
+      const more = rest > 0
+        ? `<button type="button" class="more" data-more="${esc(a)}">${rest}개 더</button>`
+        : (opened.has(a) && all.length > CAP ? `<button type="button" class="more" data-more="${esc(a)}">접기</button>` : "");
+      const hint = (picked[Symbol.iterator] && [...picked].filter(k => k.startsWith(a + ":")).length > 1)
+        ? ` <span class="op">${opWord(a)}</span>` : "";
+      return `<dt>${esc(label)}${hint}</dt><dd>${btns}${more}</dd>`;
+    }).join("");
+    $("facetsum").textContent = picked.size ? `축으로 좁히기 — ${picked.size}개 적용` : "축으로 좁히기";
+  };
+
+  const drawChips = () => {
+    const chip = (d, l) => `<button type="button" data-drop="${esc(d)}" aria-label="${esc(l)} 조건 빼기">${esc(l)} ✕</button>`;
+    const bits = [];
+    if (journal) bits.push(chip("journal", "저널 " + journal));
+    if ($("view").value === "new") bits.push(chip("view", "안 읽은 것만"));
+    // 같은 축 칩들은 묶어서, 사이에 연산을 말로 적는다 ("유전자 MYC 그리고 EMT")
+    AXES.forEach(([a, label]) => {
+      const vs = [...picked].filter(k => k.startsWith(a + ":")).map(k => k.slice(a.length + 1));
+      vs.forEach((v, n) => {
+        if (n) bits.push(`<span class="op">${opWord(a)}</span>`);
+        bits.push(chip("tag:" + a + ":" + v, (n ? "" : label + " ") + v));
+      });
+    });
+    if ($("q").value) bits.push(chip("q", "검색 " + $("q").value));
+    const n = bits.filter(b => b.includes("data-drop")).length;
+    $("chips").innerHTML = n > 1
+      ? bits.join("") + `<button type="button" class="clear" data-drop="all">전체 해제</button>` : bits.join("");
+  };
+
+  const rowHTML = (p, q) => {
+    const latest = p.versions[p.versions.length - 1], nv = p.versions.length;
+    const seen = read.has(p.folder);
+    const past = p.versions.slice(0, -1).map((f, k) =>
+      `<a href="${href(p, f)}" aria-label="${esc(p.title)} ${k + 1}판">${k + 1}판</a>`).join(" ");
+    // 고른 유전자를 앞으로 당겨서, 왜 이 줄이 걸렸는지 보이게 한다
+    const genes = [...p.tags.gene].sort((x, y) =>
+      (picked.has("gene:" + y) ? 1 : 0) - (picked.has("gene:" + x) ? 1 : 0));
+    const gx = genes.slice(0, 3).map(v =>
+      `<b${picked.has("gene:" + v) ? ' class="on"' : ""}>${mark(v, q)}</b>`).join(" ")
+      + (genes.length > 3 ? ` <span class="rest">+${genes.length - 3}</span>` : "");
+    const tagline = AXES.map(([a, label]) => p.tags[a].length
+      ? `<span>${esc(label)} ${p.tags[a].map(v => `<button type="button" data-tag="${esc(a)}:${esc(v)}"
+          aria-pressed="${picked.has(a + ":" + v)}" aria-label="${esc(v)}${ro(v)} 거르기 (${esc(p.title)})"
+          style="border:0;padding:0;min-height:0;font-size:12.5px;color:inherit;background:none"
+          >${mark(v, q)}</button>`).join(", ")}</span>` : "").join("");
+    const just = p.folder === justRead, failed = p.folder === failedOpen;
+    return `<li class="row${seen ? "" : " unread"}${just || failed ? " just" : ""}" data-folder="${esc(p.folder)}">
+      <span class="rail">
+        ${just ? `<span class="nowmark">방금 봄</span>` : ""}
+        ${failed ? `<span class="failmark">열지 못했어 — 파일 이름 확인</span>` : ""}
+        <button type="button" class="j" title="${esc(p.journal)}" data-journal="${esc(p.journal)}" aria-pressed="${journal === p.journal}"
+          aria-label="저널 ${esc(p.journal)}로 거르기 (${esc(p.title)})">${esc(p.journal)}</button>
+        <span class="yr">${p.year ? esc(p.year) : ""}</span>
+      </span>
+      <a class="ttl" href="${href(p, latest)}" data-open="${esc(p.folder)}">${mark(p.title, q)}${nv > 1 ? ` <span class="nv">${nv}판</span>` : ""}</a>
+      <span class="end">
+        ${gx ? `<span class="gx">${gx}</span>` : ""}
+        <span class="aux">
+          <button type="button" class="mark-b" aria-pressed="${seen}" data-mark="${esc(p.folder)}"
+            aria-label="${esc(p.title)} ${seen ? "읽음 취소" : "읽음으로 표시"}">${seen ? "읽음" : "안 읽음"}</button>
+          ${past}
+          ${p.doi ? `<a class="src" href="https://doi.org/${encodeURIComponent(p.doi)}" target="_blank" rel="noopener" aria-label="${esc(p.title)} 원문 (새 탭)">원문</a>` : ""}
+        </span>
+      </span>
+      ${p.summary ? `<p class="abs">${mark(p.summary, q)}</p>` : ""}
+      ${tagline ? `<span class="tagline">${tagline}</span>` : ""}
+    </li>`;
+  };
+
+  const render = () => {
+    const key = grabFocus(), y0 = scrollY, q = $("q").value.trim(), s = $("sort").value;
+    const real = hits();                      // 진짜 적중. 숫자는 늘 이걸 센다.
+    // 방금 보고 온 줄(또는 열리지 않은 줄)은 조건에 걸려도 한 번은 남긴다. 적중 수에는 넣지 않는다.
+    const ghostOf = f => f && !real.some(p => p.folder === f) ? papers.find(p => p.folder === f) : null;
+    const ghost = ghostOf(justRead) || ghostOf(failedOpen);
+    let rows = ghost ? [ghost, ...real] : real;
+    rows = rows.slice().sort((a, b) => (s === "year" ? (b.year || 0) - (a.year || 0) : 0)
+                        || b.added.localeCompare(a.added) || b.i - a.i);
+
+    const unseen = papers.filter(p => !read.has(p.folder)).length;
+    $("tally").textContent = `${papers.length}편` + (unseen ? `, 아직 ${unseen}편` : ", 전부 읽음");
+    $("hits").textContent = `${real.length}편`;
+    $("foot").textContent = broken.length
+      ? `목록.js에 folder나 versions가 빠진 항목 ${broken.length}개는 건너뛰었어.` : "";
+    drawFacets(); drawChips();
+
+    // 조건에 맞는 게 0인데 방금 본 줄만 남은 상황 — 실패가 아니라 다 읽었다는 뜻이다.
+    const done = !real.length && ghost && ghost.folder === justRead;
+    $("banner").innerHTML = done
+      ? `<p class="done">이 조건에서 안 읽은 건 다 읽었어. 아래는 방금 본 것.
+          <button type="button" data-drop="view">읽은 것도 보기</button>
+          <button type="button" data-drop="all">전체 해제</button></p>` : "";
+
+    if (!rows.length) {
+      $("list").innerHTML = `<p class="note">조건에 맞는 논문이 없어.
+        <button type="button" data-drop="all">전체 해제</button></p>`;
+    } else {
+      // 거르고 있으면 연도 묶음이 1편짜리로 부서진다. 그럴 땐 평평하게 깐다.
+      const filtering = !!(picked.size || journal || q || $("view").value);
+      const era = !filtering && rows.length >= 12;
+      if (!era) {
+        $("list").innerHTML = "<ol>" + rows.map(p => rowHTML(p, q)).join("") + "</ol>";
+      } else {
+        const counts = {}; rows.forEach(p => { const k = bucket(p, s); counts[k] = (counts[k] || 0) + 1; });
+        let cur = null, out = "";
+        rows.forEach(p => {
+          const k = bucket(p, s);
+          if (k !== cur) { if (cur !== null) out += "</ol></section>";
+            out += `<section><h2 class="era">${esc(k)}<span>${counts[k]}편</span></h2><ol>`; cur = k; }
+          out += rowHTML(p, q);
+        });
+        $("list").innerHTML = out + "</ol></section>";
+      }
+    }
+    scrollTo(0, Math.max(0, Math.min(y0, document.documentElement.scrollHeight - innerHeight)));
+    putFocus(key); saveView();
+    measure();                       // 칩이 생기면 도구줄이 커진다. 연도 머리글이 그 밑에 붙도록.
+  };
+
+  const toggleRead = (folder, btn) => {
+    read.has(folder) ? read.delete(folder) : read.add(folder); saveRead();
+    // "안 읽은 것만"에서 읽음을 누르면 그 줄이 조건에서 빠진다. 이번 한 번은 남겨둔다.
+    if ($("view").value === "new") {
+      justRead = read.has(folder) ? folder : null;
+      render();
+      rowOf(folder)?.querySelector(".mark-b")?.focus();
+      return;
+    }
+    const li = btn.closest("li.row");
+    li.outerHTML = rowHTML(papers.find(x => x.folder === folder), $("q").value.trim());
+    rowOf(folder)?.querySelector(".mark-b").focus();
+    const unseen = papers.filter(x => !read.has(x.folder)).length;
+    $("tally").textContent = `${papers.length}편` + (unseen ? `, 아직 ${unseen}편` : ", 전부 읽음");
+    saveView();
+  };
+
+  const drop = what => {
+    justRead = null;
+    if (what === "all") { $("q").value = ""; journal = ""; $("view").value = ""; picked.clear(); }
+    else if (what === "q") $("q").value = "";
+    else if (what === "journal") journal = "";
+    else if (what === "view") $("view").value = "";
+    else if (what.startsWith("tag:")) picked.delete(what.slice(4));
+    render();
+  };
+
+  const onClick = e => {
+    const d = e.target.closest("[data-drop]"); if (d) return drop(d.dataset.drop);
+    const mo = e.target.closest("[data-more]");
+    if (mo) { const a = mo.dataset.more; opened.has(a) ? opened.delete(a) : opened.add(a);
+      drawFacets(); measure(); return; }
+    const j = e.target.closest("[data-journal]");
+    if (j) { justRead = null; journal = journal === j.dataset.journal ? "" : j.dataset.journal; return render(); }
+    const t = e.target.closest("[data-tag]");
+    if (t) { justRead = null; const k = t.dataset.tag; picked.has(k) ? picked.delete(k) : picked.add(k); return render(); }
+    const m = e.target.closest("[data-mark]"); if (m) return toggleRead(m.dataset.mark, m);
+    const a = e.target.closest("[data-open]");
+    // ⌘/Ctrl 클릭은 새 탭으로 여는 것이라 읽음을 예약하면 안 된다
+    if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+      lastOpen = a.dataset.open; saveView();   // 읽음은 돌아올 때 올린다
+    }
+  };
+  ["list", "chips", "facets", "banner"].forEach(id => $(id).addEventListener("click", onClick));
+
+  $("wide").addEventListener("click", () => {
+    const on = !document.body.classList.contains("wide");
+    document.body.classList.toggle("wide", on);
+    $("wide").setAttribute("aria-pressed", on);
+    $("wide").textContent = on ? "한 줄로" : "요약 보기";
+    render();
+  });
+  $("totop").addEventListener("click", () => { scrollTo(0, 0); $("q").focus(); });
+
+  let tmr; $("q").addEventListener("input", () => { justRead = null; clearTimeout(tmr); tmr = setTimeout(render, 140); });
+  ["sort", "view"].forEach(id => $(id).addEventListener("change", () => { justRead = null; render(); }));
+
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    if (e.key === "/" && !typing) { e.preventDefault(); $("q").focus(); $("q").select(); }
+    if (e.key === "Escape") {
+      // 먼저 검색어만, 비어 있으면 나머지
+      if ($("q").value) { $("q").value = ""; render(); $("q").focus(); }
+      else if (picked.size || journal || $("view").value) { drop("all"); $("q").focus(); }
+    }
+  });
+  addEventListener("pagehide", saveView);
+  // 뒤로가기 캐시로 되살아나면 스크립트가 다시 안 돈다. 읽음 표시가 조용히 빠지는 걸 막는다.
+  addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+
+  // 축 패널을 접고 펴는 건 사용자가 정한다. 창 크기가 바뀌어도 덮어쓰지 않는다.
+  $("facetbox").open = restored && typeof restored.f === "boolean"
+    ? restored.f : (innerWidth > 760 || picked.size > 0);
+  $("facetbox").addEventListener("toggle", () => { measure(); saveView(); });
+
+  render();
+
+  const back = justRead && rowOf(justRead);
+  if (back) back.scrollIntoView({ block: "center" });
+  else if (restored) scrollTo(0, restored.scroll || 0);
+
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(tools);
+  addEventListener("resize", measure);
+})();
+</script>
+<script>
+/* 머리 그림. 색은 교과서 다섯 박스에서 그대로 가져온다. */
+(function () {
+  const c = document.getElementById("dust");
+  if (!c || !c.getContext) return;
+  const ctx = c.getContext("2d");
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const slow = matchMedia("(prefers-reduced-motion: reduce)");
+  /* 앞 다섯은 교과서 박스 색, 마지막은 무채색 먼지 */
+  const LIGHT = ["#1d5fa8", "#1f7a4d", "#9a6400", "#a62b2b", "#5c3d9a", "#8d939c"];
+  const DARK  = ["#7fa8d8", "#5fb882", "#d9a441", "#e98b8b", "#a98ae6", "#737a85"];
+  let pts = [], w = 0, h = 0, raf = 0;
+  let lx = 0, ly = 0, lon = 0, lonT = 0;   /* 커서 렌즈: 자리, 지금 세기, 갈 세기 */
+  let ep = 1, et0 = 0, live = false;       /* 입장 진행도 */
+  let darkOn = null;
+  const R = 210;                           /* 렌즈가 닿는 거리(px) */
+
+  /* 아티팩트로 올리면 바깥 문서가 color-scheme:light를 걸어서, OS 설정만 보면
+     밝은 바탕에 어두운 모드 점이 찍힌다. 실제로 칠해진 바탕색을 재서 고른다. */
+  function isDark() {
+    const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+    if (!m) return dark.matches;
+    return (+m[0] * 0.299 + +m[1] * 0.587 + +m[2] * 0.114) < 128;
+  }
+
+  /* 한 번 재고 들고 있는다. 매 프레임 재면 스타일 계산이 다시 돈다. */
+  function palette() {
+    if (darkOn === null) darkOn = isDark();
+    return darkOn ? DARK : LIGHT;
+  }
+
+  function build() {
+    const r = c.getBoundingClientRect();
+    w = Math.round(r.width); h = Math.round(r.height);
+    if (!w || !h) return false;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pts = [];
+    /* 글자가 실제로 깔린 칸은 비워둔다. 획에 닿은 점은 잉크 얼룩처럼 보인다. */
+    const holes = [];
+    c.parentNode.querySelectorAll(".hero-in h1, .hero-in .lede, .hero-in .tally")
+      .forEach(function (el) {
+        const b = el.getBoundingClientRect();
+        holes.push([b.left - r.left - 7, b.top - r.top - 7,
+                    b.right - r.left + 7, b.bottom - r.top + 7]);
+      });
+    const inText = function (x, y) {
+      for (const g of holes) if (x > g[0] && x < g[2] && y > g[1] && y < g[3]) return true;
+      return false;
+    };
+    const n = Math.min(620, Math.round(w * h / 1300));
+    for (let i = 0; i < n; i++) {
+      const x = Math.random() * w, y = Math.random() * h;
+      if (inText(x, y)) continue;
+      /* 가운데는 글자 자리다. 중심에서 멀수록 남을 확률이 올라간다. */
+      const dx = (x - w / 2) / (w / 2), dy = (y - h / 2) / (h / 2);
+      const d = Math.min(1, Math.hypot(dx * 0.72, dy));
+      if (Math.random() > d * 1.28 - 0.2) continue;
+      /* 열에 셋만 색이 붙는다. 다 칠하면 먼지가 아니라 꽃가루가 된다. */
+      pts.push({ x: x, y: y, r: 1 + Math.random() * 1.5,
+                 col: Math.random() < 0.3 ? (Math.random() * 5) | 0 : 5,
+                 op: 0.28 + d * 0.55, t: Math.random() });
+    }
+    return true;
+  }
+
+  function draw(p) {
+    const cols = palette();
+    ctx.clearRect(0, 0, w, h);
+    for (const q of pts) {
+      const a = Math.max(0, Math.min(1, (p - q.t * 0.4) / 0.6));
+      if (!a) continue;
+      let x = q.x, y = q.y, r = q.r, op = q.op;
+      /* 커서는 지금 읽고 있는 자리다. 거기 가까운 표식만 밝아지고 굵어지고,
+         글자를 가리지 않게 조금 비켜선다. 멀면 그대로 있는다. */
+      if (lon > 0.004) {
+        const dx = x - lx, dy = y - ly, dist = Math.hypot(dx, dy);
+        if (dist < R) {
+          const f = (1 - dist / R) * lon;
+          op = Math.min(0.95, op * (1 + f * 1.5));
+          r = r * (1 + f * 0.7);
+          const s = f * f * 16 / (dist || 1);
+          x += dx * s; y += dy * s;
+        }
+      }
+      ctx.globalAlpha = op * a;
+      ctx.fillStyle = cols[q.col];
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 입장과 렌즈를 한 루프에서 그린다. 할 일이 없으면 루프를 멈춘다 —
+     커서가 머리그림을 벗어나면 몇 프레임 안에 아무것도 안 돌아간다. */
+  function frame(now) {
+    if (ep < 1) ep = Math.min(1, (now - et0) / 1200);
+    lon += (lonT - lon) * 0.14;
+    draw(ep);
+    if (ep < 1 || lonT > 0 || lon > 0.004) {
+      raf = requestAnimationFrame(frame);
+    } else {
+      live = false; lon = 0; draw(ep);
+    }
+  }
+
+  function kick() {
+    if (live) return;
+    live = true; raf = requestAnimationFrame(frame);
+  }
+
+  function run(animate) {
+    cancelAnimationFrame(raf); live = false; darkOn = null;
+    if (!build()) return;
+    if (!animate || slow.matches) { ep = 1; draw(1); return; }
+    ep = 0; et0 = performance.now(); kick();
+  }
+
+  run(true);
+
+  /* 커서 추적은 마우스가 있는 기기에서만. 모션 줄이기를 켠 사람은 뺀다. */
+  if (!slow.matches && matchMedia("(hover: hover)").matches) {
+    const hero = c.parentNode;
+    let box = null;
+    const drop = function () { box = null; };
+    addEventListener("scroll", drop, { passive: true });
+    addEventListener("resize", drop);
+    hero.addEventListener("pointermove", function (e) {
+      if (!box) box = c.getBoundingClientRect();
+      lx = e.clientX - box.left; ly = e.clientY - box.top;
+      lonT = 1; kick();
+    });
+    hero.addEventListener("pointerleave", function () { lonT = 0; kick(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) lonT = 0;
+    });
+  }
+
+  let tid = 0;
+  addEventListener("resize", function () {
+    clearTimeout(tid); tid = setTimeout(function () { run(false); }, 180);
+  });
+  const redraw = function () { darkOn = null; draw(ep); };
+  if (dark.addEventListener) dark.addEventListener("change", redraw);
+  else if (dark.addListener) dark.addListener(redraw);
+})();
+</script>
+</body>
+</html>
