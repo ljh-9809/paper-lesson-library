@@ -198,5 +198,22 @@ window.PAPERS = [
     doi: "10.1158/0008-5472.CAN-26-0151",
     folder: "2026_CancerRes_Shi_항암후_간DTC재활성",
     versions: ["CancerRes2026_항암후_간DTC재활성_교과서.html"]
+  },
+  {
+    added: "2026-12-04",
+    year: 2025,
+    journal: "Nature Genetics",
+    author: "Chalabi Hajkarim",   // 제1저자. 교신 Benjamin Izar, 공동 교신 Gulam A. Manji
+    title: "원발 췌장암 세포가 자기가 갈 장기의 정상 세포 프로그램을 미리 켜고 있다",
+    summary: "수술한 PDAC 744명에서 첫 재발이 간 단독(100명)인 환자가 폐 단독(31명)보다 생존이 나빴다 — 중앙 OS 1.96년 대 4.39년(P = 8×10⁻⁴). 신선동결 원발 28개 중 21개에서 snRNA-seq에 성공했는데 성공이 한쪽으로 쏠려 최종 분자 코호트는 간 8명 / 폐 13명뿐이다. 그 원발 악성세포의 전사 프로파일이 각각 정상 간·폐 실질세포를 닮았고, LIV-MR signature를 정상 간에 대면 hepatocyte·cholangiocyte에서 Cohen’s d = 3.6으로 뜬다. MET500 전이, 원발 간·폐 종양, CCLE-MetMap500 세포주에서 재현된다. 상위 1,000개 유전자 중 CNV 의존도가 두 군 사이에 다른 건 38개뿐이라 copy number로는 설명되지 않는다. 다만 perturbation이 하나도 없는 관찰 연구이고 gene 수준이라 transcript·isoform 해상도가 없다. ALB는 전문에 한 번도 나오지 않는다.",
+    tags: {
+      gene: ["EMT", "장기 프로그램"],
+      method: ["single-cell", "짝지은 조직"],
+      sample: ["사람", "세포주", "마우스"],
+      site: ["원발", "간전이", "폐전이"]
+    },
+    doi: "10.1038/s41588-025-02345-5",
+    folder: "2025_NatGenet_Hajkarim_전이장기선택",
+    versions: ["Hajkarim2025_교과서.html"]
   }
 ];
