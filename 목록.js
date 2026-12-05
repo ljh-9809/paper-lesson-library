@@ -215,5 +215,21 @@ window.PAPERS = [
     doi: "10.1038/s41588-025-02345-5",
     folder: "2025_NatGenet_Hajkarim_전이장기선택",
     versions: ["Hajkarim2025_교과서.html"]
+  },
+  {
+    added: "2026-12-05",
+    year: 2026,
+    journal: "NAR Genomics and Bioinformatics",
+    author: "Zavileyskiy",   // 제1저자 Lev Zavileyskiy. 교신 Dmitri D. Pervouchine
+    title: "NMD 표적 isoform의 PSI는 실제 splicing 비율을 깎아 보인다 — γ 하나로 되돌리지만, 'NMD 표적' 주석의 약 1/3은 NMD를 피한다",
+    summary: "관측 Ψ와 분해 전 splicing률 r을 파라미터 γ(NMD transcript의 상대 분해 속도) 하나짜리 선형분수변환으로 묶었다. γ는 검증 세트 15.93, 전체 예측 세트 7.77이고, 실제로 NMD에 민감한 비율은 0.95에서 전체 0.66까지 떨어진다. 실험 간 sensitive/evading 분류 일치는 F1 0.69~0.87로 완벽하지 않고, PC3 세포 검증은 6개 중 4개만 유의하다. γ를 구하려면 NMD 억제나 핵·세포질 분획이 필요해 수술 조직에는 바로 못 쓴다. AF 이벤트, long-read, 암 조직은 다루지 않는다.",
+    tags: {
+      gene: ["NMD"],
+      method: ["방법론 논문", "alternative splicing", "splice junction", "short-read"],
+      sample: ["세포주", "사람"]
+    },
+    doi: "10.1093/nargab/lqag145",
+    folder: "2026_NARGAB_Zavileyskiy_NMD보정_PSI",
+    versions: ["NARGAB2026_NMD_PSI보정_교과서.html"]
   }
 ];
